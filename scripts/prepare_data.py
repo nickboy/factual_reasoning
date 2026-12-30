@@ -30,6 +30,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--grpo-split", default="dpo", help="Split to use for GRPO prompt data.")
     parser.add_argument("--max-examples", type=int, default=None)
     parser.add_argument("--smoke-examples", type=int, default=10)
+    parser.add_argument(
+        "--smoke-only",
+        action="store_true",
+        help="Only write the smoke_train.jsonl files; leave train.jsonl files untouched.",
+    )
     parser.add_argument("--prompt-column", default=None)
     parser.add_argument("--response-column", default=None)
     parser.add_argument("--chosen-column", default=None)
@@ -189,9 +194,10 @@ def main() -> None:
     grpo_rows = build_grpo_rows(grpo_data, args)
 
     output_dir = args.output_dir
-    write_jsonl(output_dir / "sft" / "train.jsonl", sft_rows)
-    write_jsonl(output_dir / "dpo" / "train.jsonl", dpo_rows)
-    write_jsonl(output_dir / "grpo" / "train.jsonl", grpo_rows)
+    if not args.smoke_only:
+        write_jsonl(output_dir / "sft" / "train.jsonl", sft_rows)
+        write_jsonl(output_dir / "dpo" / "train.jsonl", dpo_rows)
+        write_jsonl(output_dir / "grpo" / "train.jsonl", grpo_rows)
 
     write_jsonl(
         output_dir / "sft" / "smoke_train.jsonl",
@@ -205,6 +211,10 @@ def main() -> None:
         output_dir / "grpo" / "smoke_train.jsonl",
         grpo_rows[: min(args.smoke_examples, len(grpo_rows))],
     )
+
+    if args.smoke_only:
+        print(f"Wrote only the smoke_train.jsonl files under '{output_dir}'")
+        return
 
     print(f"Wrote {len(sft_rows)} SFT examples from split '{args.sft_split}'")
     print(f"Wrote {len(dpo_rows)} DPO examples from split '{args.dpo_split}'")

@@ -34,7 +34,7 @@ cd "$ROOT_DIR"
 source env/bin/activate
 
 if [[ ! -f data/sft/smoke_train.jsonl || ! -f data/dpo/smoke_train.jsonl || ! -f data/grpo/smoke_train.jsonl ]]; then
-  python scripts/prepare_data.py --max-examples 10 --output-dir data
+  python scripts/prepare_data.py --max-examples 10 --output-dir data --smoke-only
 fi
 
 mkdir -p "$OUTPUT_ROOT"
